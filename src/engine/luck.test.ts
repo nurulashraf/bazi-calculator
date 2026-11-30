@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildLuckPillars, yearPillar, monthPillars, annualPillars, currentLuckIndex } from './luck';
+import { buildLuckPillars, yearPillar, monthPillars, annualPillars, currentLuckIndex, luckPhase } from './luck';
 import { parsePillar, pillarText } from './tables';
 import type { RawLuck } from './calendar';
 
@@ -29,6 +29,13 @@ describe('luck', () => {
     expect(at(2007, 8, 3)).toBe(0);
     expect(at(2007, 8, 5)).toBe(1);
     expect(at(2026, 11, 30)).toBe(2);
+  });
+
+  it('reports the luck phase', () => {
+    const lp = buildLuckPillars(raw, '庚');
+    expect(luckPhase(lp, new Date(Date.UTC(1990, 0, 1)))).toBe('before');
+    expect(luckPhase(lp, new Date(Date.UTC(2010, 0, 1)))).toBe('during');
+    expect(luckPhase(lp, new Date(Date.UTC(2030, 0, 1)))).toBe('after');
   });
 
   it('computes year pillars', () => {

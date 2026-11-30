@@ -42,6 +42,17 @@ export function currentLuckIndex(pillars: LuckPillar[], now: Date): number {
   });
 }
 
+export type LuckPhase = 'before' | 'during' | 'after';
+
+/** Whether `now` is before the first luck pillar, inside one, or past the end of the last. */
+export function luckPhase(pillars: LuckPillar[], now: Date): LuckPhase {
+  if (currentLuckIndex(pillars, now) >= 0) return 'during';
+  const last = pillars[pillars.length - 1];
+  if (!last) return 'before';
+  const end = Date.UTC(last.startDate.year + 10, last.startDate.month - 1, last.startDate.day);
+  return now.getTime() >= end ? 'after' : 'before';
+}
+
 /** Pillar of a Gregorian year (valid from 立春 of that year). 1984 = 甲子. */
 export const yearPillar = (year: number): Pillar => pillarAt(year - 4);
 

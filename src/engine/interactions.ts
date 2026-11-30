@@ -1,5 +1,5 @@
 import { branchIndex } from './tables';
-import type { Branch, Element, Pillar, Stem } from './types';
+import type { Branch, Element, Pillar, PillarKey, Stem } from './types';
 
 export type InteractionType =
   | 'stemCombine' | 'stemClash'
@@ -19,16 +19,19 @@ export const INTERACTION_LABELS: Record<InteractionType, { zh: string; en: strin
   destruction: { zh: '破', en: 'Destruction' },
 };
 
-/** A pillar tagged with where it comes from: 'year' | 'month' | 'day' | 'hour' | 'luck' | 'annual'. */
+/** Where a pillar comes from: a natal pillar, or the luck / annual pillar. */
+export type InteractionSource = PillarKey | 'luck' | 'annual';
+
+/** A pillar tagged with where it comes from. */
 export interface LabelledPillar {
-  key: string;
+  key: InteractionSource;
   pillar: Pillar;
 }
 
 export interface Interaction {
   type: InteractionType;
   /** Keys of the participating pillars, in input order. */
-  members: string[];
+  members: InteractionSource[];
   /** The characters involved, e.g. '子午'. */
   chars: string;
   element?: Element;

@@ -17,6 +17,7 @@ const rows = text
   .map((line) => line.split('\t'))
   .filter((c) => c[17])
   .map((c) => ({ name: c[1], ascii: c[2], cc: c[8], lat: +c[4], lng: +c[5], pop: +c[14], tz: c[17] }))
+  .filter((r) => Number.isFinite(r.lat) && Number.isFinite(r.lng))
   .sort((a, b) => b.pop - a.pop)
   .map((r) => [
     r.name,

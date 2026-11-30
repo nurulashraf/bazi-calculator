@@ -32,4 +32,44 @@ describe('share url', () => {
     expect(decodeInput(encodeInput(full).replace('1990-05-15', '1990-13-40'))).toBeNull();
     expect(decodeInput(encodeInput(full).replace('1990-05-15', '1850-05-15'))).toBeNull();
   });
+
+  const base = 'g=m&d=1990-05-15&p=X&la=1&lo=1&tz=UTC';
+
+  it('rejects non-strict numbers, out-of-range values and bad times', () => {
+    expect(decodeInput(base)).not.toBeNull();
+    const bad = [
+      'g=m&d=1990-05-15&p=X&la=&lo=1&tz=UTC',
+      'g=m&d=1990-05-15&p=X&la=1&lo=%20&tz=UTC',
+      'g=m&d=1990-05-15&p=X&la=0x10&lo=1&tz=UTC',
+      'g=m&d=1990-05-15&p=X&la=91&lo=1&tz=UTC',
+      'g=m&d=1990-05-15&p=X&la=1&lo=181&tz=UTC',
+      `${base}&t=24:00`,
+      `${base}&t=`,
+    ];
+    for (const qs of bad) expect(decodeInput(qs), qs).toBeNull();
+  });
+
+  it('uses the first value of repeated params', () => {
+    const d = decodeInput('g=m&g=f&d=1990-05-15&p=A&p=B&la=1&lo=1&tz=UTC');
+    expect(d?.gender).toBe('male');
+    expect(d?.place.name).toBe('A');
+  });
+
+  it('truncates long names and places', () => {
+    const d = decodeInput(`${base}&n=${'x'.repeat(200)}`);
+    expect(d?.name).toHaveLength(80);
+    const e = decodeInput(base.replace('p=X', `p=${'y'.repeat(300)}`));
+    expect(e?.place.name).toHaveLength(120);
+  });
+
+  it('strips control characters and bidi overrides, and drops empty names', () => {
+    const d = decodeInput(`${base}&n=${encodeURIComponent('A\u202Eb\u0007c')}`);
+    expect(d?.name).toBe('Abc');
+    expect(decodeInput(`${base}&n=${encodeURIComponent(' \u0007 ')}`)?.name).toBeUndefined();
+  });
+
+  it('round-trips reserved characters in the name', () => {
+    const i: BirthInput = { ...full, name: 'a&b=c+d %' };
+    expect(decodeInput(encodeInput(i))?.name).toBe('a&b=c+d %');
+  });
 });

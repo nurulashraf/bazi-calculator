@@ -2,7 +2,7 @@ import { computeCalendar } from './calendar';
 import { elementBalance, type ElementTally } from './elements';
 import { findInteractions, type Interaction } from './interactions';
 import { lifeStage, type LifeStage } from './lifeStages';
-import { buildLuckPillars, currentLuckIndex, type LuckPillar } from './luck';
+import { buildLuckPillars, currentLuckIndex, luckPhase, type LuckPhase, type LuckPillar } from './luck';
 import { findStars, type StarHit } from './stars';
 import { assessStrength, type StrengthAssessment } from './strength';
 import { hiddenStems, naYin, pillarEntries, voidBranches, type NaYin } from './tables';
@@ -42,6 +42,8 @@ export interface PillarDetail {
 
 export interface Chart {
   input: BirthInput;
+  /** false → clock/solar/solarDeltaMinutes/clockKind describe an assumed 12:00 and must not be displayed as the birth time */
+  timeKnown: boolean;
   clock: WallTime;
   /** 'ambiguous' = clock time occurred twice (DST fall-back; the earlier instant was used); 'gap' = clock time never occurred (DST spring-forward). The UI should warn. */
   clockKind: WallTimeKind;
@@ -57,6 +59,8 @@ export interface Chart {
     startAge: { years: number; months: number; days: number };
     pillars: LuckPillar[];
     currentIndex: number;
+    /** Disambiguates currentIndex === -1: luck not yet started vs. past the last pillar. */
+    phase: LuckPhase;
   };
   interactions: Interaction[];
   stars: StarHit[];
@@ -68,7 +72,9 @@ const NOON = { hour: 12, minute: 0 };
 export function buildChart(input: BirthInput, now: Date = new Date()): Chart {
   const clock: WallTime = { ...input.date, ...(input.time ?? NOON) };
   const { utcMs, kind } = resolveWallTime(clock, input.place.timeZone);
-  const solar = input.useSolarTime ? trueSolarTime(utcMs, input.place.lng) : clock;
+  const timeKnown = input.time !== null;
+  // Unknown time: keep the typed date (noon wall time) so a date-line zone cannot shift the day pillar.
+  const solar: WallTime = !timeKnown ? { ...clock } : input.useSolarTime ? trueSolarTime(utcMs, input.place.lng) : { ...clock };
 
   const cal = computeCalendar({
     utcMs,
@@ -93,6 +99,7 @@ export function buildChart(input: BirthInput, now: Date = new Date()): Chart {
 
   return {
     input,
+    timeKnown,
     clock,
     clockKind: kind,
     solar,
@@ -106,6 +113,7 @@ export function buildChart(input: BirthInput, now: Date = new Date()): Chart {
       startAge: cal.luck.startAge,
       pillars: luckPillars,
       currentIndex: currentLuckIndex(luckPillars, now),
+      phase: luckPhase(luckPillars, now),
     },
     interactions: findInteractions(pillarEntries(p).map(([key, pillar]) => ({ key, pillar }))),
     stars: findStars(p),

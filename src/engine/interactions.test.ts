@@ -3,7 +3,7 @@ import { findInteractions, INTERACTION_RANK, type Interaction, type LabelledPill
 import { parsePillar } from './tables';
 
 const items = (...gz: string[]): LabelledPillar[] =>
-  gz.map((g, i) => ({ key: ['year', 'month', 'day', 'hour'][i], pillar: parsePillar(g) }));
+  gz.map((g, i) => ({ key: (['year', 'month', 'day', 'hour'] as const)[i], pillar: parsePillar(g) }));
 const summary = (xs: Interaction[]) => xs.map((x) => `${x.type}:${x.chars}:${x.members.join(',')}`).sort();
 
 describe('findInteractions', () => {
