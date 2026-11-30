@@ -9,6 +9,7 @@ describe('tables', () => {
     expect(parsePillar('庚午')).toEqual({ stem: '庚', branch: '午' });
     expect(pillarText({ stem: '甲', branch: '子' })).toBe('甲子');
     expect(() => parsePillar('xy')).toThrow();
+    expect(() => parsePillar('甲子丑')).toThrow();
   });
 
   it('maps pillars to and from the 60-cycle', () => {
@@ -48,5 +49,17 @@ describe('tables', () => {
     const p = parsePillar('甲子');
     expect(pillarEntries({ year: p, month: p, day: p, hour: null }).map(([k]) => k))
       .toEqual(['year', 'month', 'day']);
+  });
+
+  it('round-trips pillarAt and sixtyIndex for all 60', () => {
+    for (let i = 0; i < 60; i++) expect(sixtyIndex(pillarAt(i))).toBe(i);
+  });
+
+  it('void branches never appear in their own ten-day group', () => {
+    for (let i = 0; i < 60; i++) {
+      const xunStart = i - (i % 10);
+      const group = Array.from({ length: 10 }, (_, k) => pillarAt(xunStart + k).branch);
+      for (const v of voidBranches(pillarAt(i))) expect(group).not.toContain(v);
+    }
   });
 });

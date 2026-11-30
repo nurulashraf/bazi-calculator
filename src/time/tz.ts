@@ -27,14 +27,48 @@ export function tzOffsetMinutes(utcMs: number, timeZone: string): number {
 /** Wall time expressed as if it were UTC (used for arithmetic on wall times). */
 export const wallToMs = (w: WallTime): number => Date.UTC(w.year, w.month - 1, w.day, w.hour, w.minute);
 
+export type WallTimeKind = 'exact' | 'ambiguous' | 'gap';
+export interface ResolvedInstant { utcMs: number; kind: WallTimeKind }
+
+/** Throws RangeError unless `w` is a real calendar date/time (year 1900-2100). */
+export function assertValidWallTime(w: WallTime): void {
+  const { year, month, day, hour, minute } = w;
+  if (!Number.isInteger(year) || year < 1900 || year > 2100) {
+    throw new RangeError(`Invalid year ${year}: must be an integer from 1900 to 2100`);
+  }
+  if (!Number.isInteger(month) || month < 1 || month > 12) {
+    throw new RangeError(`Invalid month ${month}: must be 1-12`);
+  }
+  const dim = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  if (!Number.isInteger(day) || day < 1 || day > dim) {
+    throw new RangeError(`Invalid day ${day}: ${year}-${month} has ${dim} days`);
+  }
+  if (!Number.isInteger(hour) || hour < 0 || hour > 23) {
+    throw new RangeError(`Invalid hour ${hour}: must be 0-23`);
+  }
+  if (!Number.isInteger(minute) || minute < 0 || minute > 59) {
+    throw new RangeError(`Invalid minute ${minute}: must be 0-59`);
+  }
+}
+
 /**
- * The UTC instant at which clocks in `timeZone` showed `w`.
- * Two passes settle DST edges; a non-existent time (spring-forward gap) resolves to the pre-transition offset.
+ * Resolves a local wall time in an IANA zone to a UTC instant.
+ * ambiguous (fall-back overlap) -> the EARLIER instant; gap (spring-forward) -> interpreted with the
+ * offset in force before the transition (Temporal's 'compatible'), e.g. NY 02:30 -> 03:30 EDT.
  */
-export function wallTimeToUtc(w: WallTime, timeZone: string): number {
+export function resolveWallTime(w: WallTime, timeZone: string): ResolvedInstant {
+  assertValidWallTime(w);
   const guess = wallToMs(w);
-  const first = guess - tzOffsetMinutes(guess, timeZone) * 60000;
-  return guess - tzOffsetMinutes(first, timeZone) * 60000;
+  const before = tzOffsetMinutes(guess - 86400000, timeZone);
+  const offsets = new Set([before, tzOffsetMinutes(guess, timeZone), tzOffsetMinutes(guess + 86400000, timeZone)]);
+  const valid: number[] = [];
+  for (const o of offsets) {
+    const candidate = guess - o * 60000;
+    if (tzOffsetMinutes(candidate, timeZone) === o) valid.push(candidate);
+  }
+  if (valid.length === 1) return { utcMs: valid[0], kind: 'exact' };
+  if (valid.length > 1) return { utcMs: Math.min(...valid), kind: 'ambiguous' };
+  return { utcMs: guess - before * 60000, kind: 'gap' };
 }
 
 /** Wall time at a fixed offset from UTC. */

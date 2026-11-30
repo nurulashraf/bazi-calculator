@@ -7,7 +7,7 @@ const text = (p: NatalPillars) =>
   [p.year, p.month, p.day, p.hour].map((x) => (x ? pillarText(x) : '—')).join(' ');
 
 const base: CalendarInput = {
-  utcMs: Date.UTC(1990, 4, 15, 6, 30), // 14:30 Beijing
+  utcMs: Date.UTC(1990, 4, 15, 6, 30), // 14:30 CST (UTC+8), the frame lunar-javascript uses for solar terms
   solarWall: { year: 1990, month: 5, day: 15, hour: 14, minute: 30 },
   gender: 'male', dayChangesAt: 23, hourKnown: true,
 };

@@ -1,7 +1,8 @@
 import type { WallTime } from '../engine/types';
 import { utcToWall } from './tz';
 
-/** Equation of time in minutes (apparent − mean solar time), NOAA approximation (±~0.5 min). */
+/** Equation of time in minutes (apparent − mean solar time), NOAA approximation (±~0.5 min).
+ * Uses the UTC hour for the fractional day; error < 0.3 min. */
 export function equationOfTimeMinutes(utcMs: number): number {
   const d = new Date(utcMs);
   const y = d.getUTCFullYear();

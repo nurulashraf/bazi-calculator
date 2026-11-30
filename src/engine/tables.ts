@@ -2,7 +2,14 @@ import { BRANCH_CHARS, STEM_CHARS } from './types';
 import type { Branch, Element, NatalPillars, Pillar, PillarKey, Polarity, Stem } from './types';
 
 export interface StemInfo { char: Stem; pinyin: string; element: Element; polarity: Polarity }
-export interface BranchInfo { char: Branch; pinyin: string; animal: string; element: Element; polarity: Polarity }
+export interface BranchInfo {
+  char: Branch; pinyin: string; animal: string; element: Element;
+  /**
+   * Positional yin/yang (子 = yang). For Ten Gods use the branch's main hidden stem (`hiddenStems(b)[0]`),
+   * whose polarity is reversed for 子, 巳, 午 and 亥.
+   */
+  polarity: Polarity;
+}
 export interface NaYin { zh: string; en: string; element: Element }
 export interface HiddenStem { stem: Stem; weight: number }
 
@@ -95,7 +102,9 @@ export const stemInfo = (s: Stem): StemInfo => STEMS[stemIndex(s)];
 export const branchInfo = (b: Branch): BranchInfo => BRANCHES[branchIndex(b)];
 
 export function parsePillar(gz: string): Pillar {
-  const [s, b] = [...gz];
+  const chars = [...gz];
+  if (chars.length !== 2) throw new Error(`Invalid pillar: ${gz}`);
+  const [s, b] = chars;
   if (!STEM_CHARS.includes(s as Stem) || !BRANCH_CHARS.includes(b as Branch)) {
     throw new Error(`Invalid pillar: ${gz}`);
   }
