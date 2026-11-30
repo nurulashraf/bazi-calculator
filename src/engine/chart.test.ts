@@ -1,0 +1,67 @@
+import { describe, it, expect } from 'vitest';
+import { buildChart, type BirthInput } from './chart';
+import { pillarText } from './tables';
+
+const beijing: BirthInput = {
+  name: 'Test',
+  gender: 'male',
+  date: { year: 1990, month: 5, day: 15 },
+  time: { hour: 14, minute: 30 },
+  place: { name: 'Beijing', lat: 39.9, lng: 116.4, timeZone: 'Asia/Shanghai' },
+  dayChangesAt: 23,
+  useSolarTime: true,
+};
+const NOW = new Date(Date.UTC(2026, 10, 30));
+
+describe('buildChart', () => {
+  it('builds a complete chart', () => {
+    const c = buildChart(beijing, NOW);
+    expect(c.pillars.map((p) => pillarText(p.pillar)).join(' ')).toBe('庚午 辛巳 庚辰 癸未');
+    expect(c.dayMaster).toBe('庚');
+    expect(c.solar).toEqual({ year: 1990, month: 5, day: 15, hour: 13, minute: 19 });
+    expect(c.solarDeltaMinutes).toBe(-71);
+    expect(c.pillars[2].stemTenGod).toBeNull();
+    expect(c.pillars[3].stemTenGod).toBe('伤官');
+    expect(c.pillars[0].hidden.map((h) => h.tenGod)).toEqual(['正官', '正印']);
+    expect(c.pillars[0].naYin.zh).toBe('路旁土');
+    expect(c.pillars[0].lifeStage.zh).toBe('沐浴');
+    expect(c.elements.metal).toBeCloseTo(3.3);
+    expect(c.luck.pillars[0].startYear).toBe(1997);
+    expect(c.luck.currentIndex).toBe(2);
+    expect(c.interactions.length).toBe(2);
+    expect(c.stars.length).toBe(3);
+    expect(c.voidBranches).toEqual(['申', '酉']);
+  });
+
+  it('uses clock time when solar time is off', () => {
+    const c = buildChart({ ...beijing, useSolarTime: false }, NOW);
+    expect(c.solarDeltaMinutes).toBe(0);
+    expect(c.solar).toEqual(c.clock);
+  });
+
+  it('handles unknown birth time', () => {
+    const c = buildChart({ ...beijing, time: null }, NOW);
+    expect(c.pillars.map((p) => p.key)).toEqual(['year', 'month', 'day']);
+    expect(c.stars.every((s) => s.pillar !== 'hour')).toBe(true);
+  });
+
+  it('handles births outside China near a solar term', () => {
+    const c = buildChart({
+      ...beijing,
+      date: { year: 2024, month: 2, day: 4 },
+      time: { hour: 4, minute: 0 },
+      place: { name: 'New York', lat: 40.71, lng: -74.006, timeZone: 'America/New_York' },
+    }, NOW);
+    expect(pillarText(c.pillars[0].pillar) + pillarText(c.pillars[1].pillar)).toBe('甲辰丙寅');
+  });
+
+  it('flags ambiguous DST clock times', () => {
+    const c = buildChart({ ...beijing, date: { year: 1988, month: 9, day: 11 }, time: { hour: 1, minute: 30 } }, NOW);
+    expect(c.clockKind).toBe('ambiguous');
+    expect(buildChart(beijing, NOW).clockKind).toBe('exact');
+  });
+
+  it('rejects impossible dates', () => {
+    expect(() => buildChart({ ...beijing, date: { year: 2023, month: 2, day: 30 } }, NOW)).toThrow(RangeError);
+  });
+});
