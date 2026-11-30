@@ -43,13 +43,13 @@ const PROSPERITY: Record<Stem, Branch> = {
 
 // Keyed by the Three-Harmony frame of the year or day branch
 type GroupStar = 'peachBlossom' | 'travellingHorse' | 'canopy' | 'generalStar';
-const FRAME_OF: Record<Branch, '申子辰' | '寅午戌' | '巳酉丑' | '亥卯未'> = {
+export const FRAME_OF: Record<Branch, '申子辰' | '寅午戌' | '巳酉丑' | '亥卯未'> = {
   申: '申子辰', 子: '申子辰', 辰: '申子辰',
   寅: '寅午戌', 午: '寅午戌', 戌: '寅午戌',
   巳: '巳酉丑', 酉: '巳酉丑', 丑: '巳酉丑',
   亥: '亥卯未', 卯: '亥卯未', 未: '亥卯未',
 };
-const GROUP_STARS: Record<GroupStar, Record<string, Branch>> = {
+export const GROUP_STARS: Record<GroupStar, Record<string, Branch>> = {
   peachBlossom: { 申子辰: '酉', 寅午戌: '卯', 巳酉丑: '午', 亥卯未: '子' },
   travellingHorse: { 申子辰: '寅', 寅午戌: '申', 巳酉丑: '亥', 亥卯未: '巳' },
   canopy: { 申子辰: '辰', 寅午戌: '戌', 巳酉丑: '丑', 亥卯未: '未' },
@@ -59,8 +59,9 @@ const GROUP_STARS: Record<GroupStar, Record<string, Branch>> = {
 export function findStars(p: NatalPillars): StarHit[] {
   const entries = pillarEntries(p);
   const hits = new Map<string, StarHit>();
-  const mark = (id: StarId, targets: Branch[]) => {
+  const mark = (id: StarId, targets: Branch[], exclude?: PillarKey) => {
     for (const [key, pillar] of entries) {
+      if (key === exclude) continue;
       if (targets.includes(pillar.branch)) hits.set(`${id}:${key}`, { id, pillar: key });
     }
   };
@@ -73,7 +74,9 @@ export function findStars(p: NatalPillars): StarHit[] {
   mark('prosperity', [PROSPERITY[dm]]);
 
   for (const id of Object.keys(GROUP_STARS) as GroupStar[]) {
-    mark(id, [GROUP_STARS[id][FRAME_OF[p.year.branch]], GROUP_STARS[id][FRAME_OF[p.day.branch]]]);
+    // Look from the year/day branch at the OTHER pillars, never at the reference pillar itself.
+    mark(id, [GROUP_STARS[id][FRAME_OF[p.year.branch]]], 'year');
+    mark(id, [GROUP_STARS[id][FRAME_OF[p.day.branch]]], 'day');
   }
 
   mark('kongWang', voidBranches(p.day));

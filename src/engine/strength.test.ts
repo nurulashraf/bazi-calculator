@@ -23,6 +23,13 @@ describe('Day Master strength', () => {
     expect(scoreDayMasterStrength(weak)).toBeLessThan(30);
   });
 
+  it('flags extreme scores as possible follow charts', () => {
+    expect(assessStrength(strong).extreme).toBe(false);
+    const extremeChart = { year: parsePillar('辛酉'), month: parsePillar('辛酉'), day: parsePillar('庚申'), hour: parsePillar('辛酉') };
+    expect(scoreDayMasterStrength(extremeChart)).toBeGreaterThan(90);
+    expect(assessStrength(extremeChart).extreme).toBe(true);
+  });
+
   it('favours draining elements for a strong Day Master', () => {
     const a = assessStrength(strong);
     expect(a.verdict).toBe('strong');

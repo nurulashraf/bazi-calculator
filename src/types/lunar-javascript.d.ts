@@ -10,6 +10,7 @@ declare module 'lunar-javascript' {
     getStartYear(): number;
     getStartMonth(): number;
     getStartDay(): number;
+    getStartSolar(): SolarDate;
     getDaYun(n?: number): DaYun[];
   }
   export interface EightChar {
@@ -31,6 +32,9 @@ declare module 'lunar-javascript' {
   }
   export interface SolarDate {
     getLunar(): Lunar;
+    getYear(): number;
+    getMonth(): number;
+    getDay(): number;
   }
   export const Solar: {
     fromYmdHms(y: number, m: number, d: number, h: number, mi: number, s: number): SolarDate;

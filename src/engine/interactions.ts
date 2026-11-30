@@ -34,13 +34,19 @@ export interface Interaction {
   element?: Element;
 }
 
+/** Strength order for sorting results: lower = stronger. */
+export const INTERACTION_RANK: Record<InteractionType, number> = {
+  directional: 0, threeHarmony: 1, sixCombine: 2, halfHarmony: 3, stemCombine: 4,
+  clash: 5, stemClash: 6, punishment: 7, harm: 8, destruction: 9,
+};
+
 const STEM_COMBOS: [Stem, Stem, Element][] = [
   ['甲', '己', 'earth'], ['乙', '庚', 'metal'], ['丙', '辛', 'water'], ['丁', '壬', 'wood'], ['戊', '癸', 'fire'],
 ];
 const STEM_CLASHES: [Stem, Stem][] = [['甲', '庚'], ['乙', '辛'], ['丙', '壬'], ['丁', '癸']];
 const SIX_COMBOS: [Branch, Branch, Element][] = [
   ['子', '丑', 'earth'], ['寅', '亥', 'wood'], ['卯', '戌', 'fire'],
-  ['辰', '酉', 'metal'], ['巳', '申', 'water'], ['午', '未', 'fire'],
+  ['辰', '酉', 'metal'], ['巳', '申', 'water'], ['午', '未', 'earth'],
 ];
 const HARMS: [Branch, Branch][] = [['子', '未'], ['丑', '午'], ['寅', '巳'], ['卯', '辰'], ['申', '亥'], ['酉', '戌']];
 const DESTRUCTIONS: [Branch, Branch][] = [['子', '酉'], ['卯', '午'], ['辰', '丑'], ['未', '戌'], ['寅', '亥'], ['巳', '申']];
@@ -106,5 +112,5 @@ export function findInteractions(items: LabelledPillar[]): Interaction[] {
     }
   }
 
-  return out;
+  return out.sort((a, b) => INTERACTION_RANK[a.type] - INTERACTION_RANK[b.type]); // stable: ties keep input order
 }

@@ -27,6 +27,8 @@ export interface CalendarInput {
 export interface RawLuck {
   forward: boolean;
   startAge: { years: number; months: number; days: number };
+  /** Date the first luck pillar begins. */
+  startDate: { year: number; month: number; day: number };
   pillars: { pillar: Pillar; startYear: number }[];
 }
 
@@ -37,6 +39,7 @@ export interface CalendarResult {
 
 const LUCK_PILLAR_COUNT = 10;
 
+// Seconds are dropped (always 0), so a birth within the same minute as a 节 may fall on either side of it.
 function eightCharAt(w: WallTime): EightChar {
   return Solar.fromYmdHms(w.year, w.month, w.day, w.hour, w.minute, 0).getLunar().getEightChar();
 }
@@ -46,8 +49,9 @@ export function computeCalendar(input: CalendarInput): CalendarResult {
   const local = eightCharAt(input.solarWall);
   local.setSect(input.dayChangesAt === 23 ? 1 : 2);
 
-  const yun = beijing.getYun(input.gender === 'male' ? 1 : 0);
+  const yun = beijing.getYun(input.gender === 'male' ? 1 : 0, 2);
   // getDaYun()[0] is the pre-luck period with an empty pillar, so skip it.
+  const startSolar = yun.getStartSolar();
   const daYun = yun.getDaYun(LUCK_PILLAR_COUNT + 1).slice(1);
 
   return {
@@ -60,6 +64,7 @@ export function computeCalendar(input: CalendarInput): CalendarResult {
     luck: {
       forward: yun.isForward(),
       startAge: { years: yun.getStartYear(), months: yun.getStartMonth(), days: yun.getStartDay() },
+      startDate: { year: startSolar.getYear(), month: startSolar.getMonth(), day: startSolar.getDay() },
       pillars: daYun.map((d) => ({ pillar: parsePillar(d.getGanZhi()), startYear: d.getStartYear() })),
     },
   };

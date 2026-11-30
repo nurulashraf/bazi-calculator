@@ -7,6 +7,8 @@ export interface LuckPillar {
   pillar: Pillar;
   tenGod: TenGod;
   startYear: number;
+  /** Exact date this period begins. */
+  startDate: { year: number; month: number; day: number };
   endYear: number;
   /** Age in whole years when this period begins. */
   startAge: number;
@@ -23,14 +25,21 @@ export function buildLuckPillars(raw: RawLuck, dayStem: Stem): LuckPillar[] {
     pillar: lp.pillar,
     tenGod: tenGod(dayStem, lp.pillar.stem),
     startYear: lp.startYear,
+    startDate: { ...raw.startDate, year: raw.startDate.year + 10 * i },
     endYear: lp.startYear + 9,
     startAge: raw.startAge.years + 10 * i,
   }));
 }
 
-/** -1 if `year` is before the first luck pillar starts. */
-export function currentLuckIndex(pillars: LuckPillar[], year: number): number {
-  return pillars.findIndex((p) => year >= p.startYear && year <= p.endYear);
+/** Index of the pillar with startDate <= now < next startDate; -1 if `now` is before the first pillar. */
+export function currentLuckIndex(pillars: LuckPillar[], now: Date): number {
+  const t = now.getTime();
+  const at = (d: LuckPillar['startDate']) => Date.UTC(d.year, d.month - 1, d.day);
+  return pillars.findIndex((p) => {
+    const start = at(p.startDate);
+    const end = at({ ...p.startDate, year: p.startDate.year + 10 });
+    return t >= start && t < end;
+  });
 }
 
 /** Pillar of a Gregorian year (valid from 立春 of that year). 1984 = 甲子. */

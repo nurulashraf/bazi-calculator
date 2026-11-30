@@ -6,6 +6,7 @@ import type { RawLuck } from './calendar';
 const raw: RawLuck = {
   forward: true,
   startAge: { years: 7, months: 2, days: 20 },
+  startDate: { year: 1997, month: 8, day: 4 },
   pillars: [
     { pillar: parsePillar('壬午'), startYear: 1997 },
     { pillar: parsePillar('癸未'), startYear: 2007 },
@@ -20,11 +21,14 @@ describe('luck', () => {
     expect(lp[2]).toMatchObject({ startAge: 27, tenGod: '偏财' });
   });
 
-  it('finds the current luck pillar', () => {
+  it('finds the current luck pillar by exact start date', () => {
     const lp = buildLuckPillars(raw, '庚');
-    expect(currentLuckIndex(lp, 1990)).toBe(-1);
-    expect(currentLuckIndex(lp, 2010)).toBe(1);
-    expect(currentLuckIndex(lp, 2026)).toBe(2);
+    const at = (y: number, m: number, d: number) => currentLuckIndex(lp, new Date(Date.UTC(y, m - 1, d)));
+    expect(at(1997, 3, 1)).toBe(-1);
+    expect(at(1997, 9, 1)).toBe(0);
+    expect(at(2007, 8, 3)).toBe(0);
+    expect(at(2007, 8, 5)).toBe(1);
+    expect(at(2026, 11, 30)).toBe(2);
   });
 
   it('computes year pillars', () => {

@@ -29,7 +29,7 @@ describe('buildChart', () => {
     expect(c.luck.pillars[0].startYear).toBe(1997);
     expect(c.luck.currentIndex).toBe(2);
     expect(c.interactions.length).toBe(2);
-    expect(c.stars.length).toBe(3);
+    expect(c.stars.length).toBe(1);
     expect(c.voidBranches).toEqual(['申', '酉']);
   });
 

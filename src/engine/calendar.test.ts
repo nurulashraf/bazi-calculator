@@ -58,6 +58,7 @@ describe('computeCalendar', () => {
     expect(male.pillars).toHaveLength(10);
     expect(pillarText(male.pillars[0].pillar)).toBe('壬午');
     expect(male.pillars[0].startYear).toBe(1997);
+    expect(male.startDate).toEqual({ year: 1997, month: 8, day: 5 });
 
     const female = computeCalendar({ ...base, gender: 'female' }).luck;
     expect(female.forward).toBe(false);

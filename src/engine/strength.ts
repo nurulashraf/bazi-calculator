@@ -9,6 +9,11 @@ export interface StrengthAssessment {
   verdict: StrengthVerdict;
   favourable: Element[];
   unfavourable: Element[];
+  /**
+   * True when score < 10 or score > 90. Such a chart may be a "follow" chart (从格), where the
+   * normal favourable-element logic can invert; treat `favourable` with caution.
+   */
+  extreme: boolean;
 }
 
 const producerOf = (e: Element): Element => ELEMENTS.find((x) => GENERATES[x] === e)!;
@@ -53,5 +58,6 @@ export function assessStrength(p: NatalPillars): StrengthAssessment {
     verdict,
     favourable: leansStrong ? drain : support,
     unfavourable: leansStrong ? support : drain,
+    extreme: score < 10 || score > 90,
   };
 }

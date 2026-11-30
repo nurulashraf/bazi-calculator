@@ -105,7 +105,7 @@ export function buildChart(input: BirthInput, now: Date = new Date()): Chart {
       forward: cal.luck.forward,
       startAge: cal.luck.startAge,
       pillars: luckPillars,
-      currentIndex: currentLuckIndex(luckPillars, now.getUTCFullYear()),
+      currentIndex: currentLuckIndex(luckPillars, now),
     },
     interactions: findInteractions(pillarEntries(p).map(([key, pillar]) => ({ key, pillar }))),
     stars: findStars(p),

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { findInteractions, type Interaction, type LabelledPillar } from './interactions';
+import { findInteractions, INTERACTION_RANK, type Interaction, type LabelledPillar } from './interactions';
 import { parsePillar } from './tables';
 
 const items = (...gz: string[]): LabelledPillar[] =>
@@ -12,6 +12,13 @@ describe('findInteractions', () => {
       'directional:巳午未:year,month,hour',
       'sixCombine:午未:year,hour',
     ].sort());
+  });
+
+  it('sorts by strength, directional before six-combine', () => {
+    const out = findInteractions(items('庚午', '辛巳', '庚辰', '癸未'));
+    expect(out.map((x) => x.type)).toEqual(['directional', 'sixCombine']);
+    const ranks = findInteractions(items('甲子', '己卯', '庚午', '甲申')).map((x) => INTERACTION_RANK[x.type]);
+    expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
   });
 
   it('finds stem and branch relations', () => {
@@ -35,6 +42,6 @@ describe('findInteractions', () => {
 
   it('attaches the transformed element to combinations', () => {
     const six = findInteractions(items('庚午', '辛巳', '庚辰', '癸未')).find((x) => x.type === 'sixCombine');
-    expect(six?.element).toBe('fire');
+    expect(six?.element).toBe('earth');
   });
 });
