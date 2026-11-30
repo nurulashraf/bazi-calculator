@@ -78,7 +78,7 @@ A glossary drawer explains every term (Ten Gods, life stages and so on) with a s
 5. `chart.ts` composition, URL encode/decode, localStorage recents.
 6. UI: input form → pillars → elements → interactions → stars → luck timeline → reading → glossary.
 7. SVG assets, dark mode, print stylesheet, responsive pass.
-8. Write the design doc to `docs/superpowers/specs/2026-11-30-bazi-calculator-design.md` and commit, then the writing-plans step.
+8. The detailed task breakdown goes in a separate implementation plan (`docs/superpowers/plans/`).
 
 ## Verification
 - `npm test` (Vitest): the pillars for a set of reference births are checked against published charts, including edge cases: births on a 立春 day, near a solar-term boundary, at 23:00–00:59 (Zi hour), in the southern hemisphere, and during historical DST (e.g. China in 1986–91 and Malaysia's 1982 timezone change).
