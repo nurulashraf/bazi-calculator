@@ -28,7 +28,7 @@ describe('tables', () => {
 
   it('lists hidden stems with weights, main qi first', () => {
     expect(hiddenStems('巳')).toEqual([
-      { stem: '丙', weight: 0.6 }, { stem: '戊', weight: 0.3 }, { stem: '庚', weight: 0.1 },
+      { stem: '丙', weight: 0.6 }, { stem: '庚', weight: 0.3 }, { stem: '戊', weight: 0.1 },
     ]);
     expect(hiddenStems('午')).toEqual([{ stem: '丁', weight: 0.7 }, { stem: '己', weight: 0.3 }]);
     expect(hiddenStems('子')).toEqual([{ stem: '癸', weight: 1 }]);

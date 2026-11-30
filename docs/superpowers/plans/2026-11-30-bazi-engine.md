@@ -230,7 +230,7 @@ describe('tables', () => {
 
   it('lists hidden stems with weights, main qi first', () => {
     expect(hiddenStems('巳')).toEqual([
-      { stem: '丙', weight: 0.6 }, { stem: '戊', weight: 0.3 }, { stem: '庚', weight: 0.1 },
+      { stem: '丙', weight: 0.6 }, { stem: '庚', weight: 0.3 }, { stem: '戊', weight: 0.1 },
     ]);
     expect(hiddenStems('午')).toEqual([{ stem: '丁', weight: 0.7 }, { stem: '己', weight: 0.3 }]);
     expect(hiddenStems('子')).toEqual([{ stem: '癸', weight: 1 }]);
@@ -302,7 +302,7 @@ export const BRANCHES: readonly BranchInfo[] = [
 /** Hidden stems (藏干), main qi first. */
 const HIDDEN: Record<Branch, Stem[]> = {
   子: ['癸'], 丑: ['己', '癸', '辛'], 寅: ['甲', '丙', '戊'], 卯: ['乙'],
-  辰: ['戊', '乙', '癸'], 巳: ['丙', '戊', '庚'], 午: ['丁', '己'], 未: ['己', '丁', '乙'],
+  辰: ['戊', '乙', '癸'], 巳: ['丙', '庚', '戊'], 午: ['丁', '己'], 未: ['己', '丁', '乙'],
   申: ['庚', '壬', '戊'], 酉: ['辛'], 戌: ['戊', '辛', '丁'], 亥: ['壬', '甲'],
 };
 const HIDDEN_WEIGHTS: Record<number, number[]> = { 1: [1], 2: [0.7, 0.3], 3: [0.6, 0.3, 0.1] };
@@ -904,8 +904,8 @@ const chart = {
 describe('elementBalance', () => {
   it('counts stems as 1 and hidden stems by weight', () => {
     const t = elementBalance(chart);
-    expect(t.metal).toBeCloseTo(3.1);
-    expect(t.earth).toBeCloseTo(1.8);
+    expect(t.metal).toBeCloseTo(3.3);
+    expect(t.earth).toBeCloseTo(1.6);
     expect(t.fire).toBeCloseTo(1.6);
     expect(t.water).toBeCloseTo(1.1);
     expect(t.wood).toBeCloseTo(0.4);
@@ -914,7 +914,7 @@ describe('elementBalance', () => {
   it('converts to percentages summing to 100', () => {
     const p = toPercentages(elementBalance(chart));
     expect(Object.values(p).reduce((a, b) => a + b, 0)).toBeCloseTo(100);
-    expect(p.metal).toBeCloseTo(38.75);
+    expect(p.metal).toBeCloseTo(41.25);
   });
 });
 ```
@@ -1621,7 +1621,7 @@ describe('buildChart', () => {
     expect(c.pillars[0].hidden.map((h) => h.tenGod)).toEqual(['正官', '正印']);
     expect(c.pillars[0].naYin.zh).toBe('路旁土');
     expect(c.pillars[0].lifeStage.zh).toBe('沐浴');
-    expect(c.elements.metal).toBeCloseTo(3.1);
+    expect(c.elements.metal).toBeCloseTo(3.3);
     expect(c.luck.pillars[0].startYear).toBe(1997);
     expect(c.luck.currentIndex).toBe(2);
     expect(c.interactions.length).toBe(2);
